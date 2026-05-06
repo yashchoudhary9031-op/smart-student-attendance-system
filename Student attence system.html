@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       CSS VARIABLES
+    ========================================================= */
+    :root {
+      --bg:           #0f1117;
+      --surface:      #181c26;
+      --surface2:     #1e2336;
+      --border:       #2a3050;
+      --border-light: #323a5a;
+
+      --present:      #22c97a;
+      --present-dim:  rgba(34, 201, 122, 0.12);
+      --present-glow: rgba(34, 201, 122, 0.3);
+
+      --absent:       #f05252;
+      --absent-dim:   rgba(240, 82, 82, 0.12);
+      --absent-glow:  rgba(240, 82, 82, 0.3);
+
+      --accent:       #6c8aff;
+      --accent-dim:   rgba(108, 138, 255, 0.14);
+
+      --text:         #e8ecf7;
+      --text-mid:     #8892b0;
+      --text-dim:     #4a5580;
+
+      --radius:       16px;
+      --radius-sm:    10px;
+      --font:         'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Playfair Display', serif;
+
+      --shadow:       0 8px 32px rgba(0,0,0,0.4);
+      --shadow-lg:    0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    /* =========================================================
+       RESET
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(108,138,255,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(34,201,122,0.06) 0%, transparent 60%);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 40px 16px 80px;
+    }
+
+    /* =========================================================
+       PAGE LAYOUT
+    ========================================================= */
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: pageFadeIn 0.6s ease both;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       HEADER
+    ========================================================= */
+    .header {
+      text-align: center;
+      padding: 12px 0 8px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: var(--accent-dim);
+      border: 1px solid rgba(108,138,255,0.25);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .header h1 span {
+      background: linear-gradient(135deg, #6c8aff, #22c97a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      margin-top: 10px;
+      color: var(--text-mid);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       CARD BASE
+    ========================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       INPUT CARD
+    ========================================================= */
+    .input-card {
+      padding: 28px;
+    }
+
+    .input-card label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      margin-bottom: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .input-wrap .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+      color: var(--text-dim);
+      transition: color 0.2s;
+    }
+
+    #studentName {
+      width: 100%;
+      padding: 13px 14px 13px 40px;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #studentName::placeholder { color: var(--text-dim); }
+
+    #studentName:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,138,255,0.15);
+    }
+
+    #studentName:focus ~ .icon,
+    .input-wrap:focus-within .icon {
+      color: var(--accent);
+    }
+
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      color: var(--absent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 8px;
+      animation: shake 0.3s ease;
+    }
+
+    .error-msg.visible { display: flex; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%       { transform: translateX(-5px); }
+      75%       { transform: translateX(5px); }
+    }
+
+    /* =========================================================
+       BUTTONS
+    ========================================================= */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 13px 22px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn:hover  { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-present {
+      background: linear-gradient(135deg, #1aad68, #22c97a);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--present-glow);
+    }
+    .btn-present:hover { box-shadow: 0 8px 24px var(--present-glow); filter: brightness(1.08); }
+
+    .btn-absent {
+      background: linear-gradient(135deg, #d03c3c, #f05252);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--absent-glow);
+    }
+    .btn-absent:hover { box-shadow: 0 8px 24px var(--absent-glow); filter: brightness(1.08); }
+
+    /* =========================================================
+       STATS STRIP
+    ========================================================= */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .stat {
+      background: var(--surface);
+      padding: 20px 16px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      transition: background 0.2s;
+      position: relative;
+    }
+    .stat:last-child { border-right: none; }
+    .stat:hover { background: var(--surface2); }
+
+    .stat::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 2px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .stat:hover::before { opacity: 1; }
+
+    .stat.total::before   { background: var(--accent); }
+    .stat.present::before { background: var(--present); }
+    .stat.absent::before  { background: var(--absent); }
+    .stat.rate::before    { background: linear-gradient(90deg, var(--accent), var(--present)); }
+
+    .stat-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 600;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .stat.total   .stat-num { color: var(--accent); }
+    .stat.present .stat-num { color: var(--present); }
+    .stat.absent  .stat-num { color: var(--absent); }
+    .stat.rate    .stat-num { color: var(--text); }
+
+    .stat-num.bump { transform: scale(1.25); }
+
+    .stat-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    /* =========================================================
+       TABLE SECTION
+    ========================================================= */
+    .table-card { padding: 0; overflow: hidden; }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .btn-clear {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: var(--text-mid);
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+      letter-spacing: 0.02em;
+    }
+    .btn-clear:hover {
+      background: var(--absent-dim);
+      border-color: var(--absent);
+      color: var(--absent);
+      transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-dim);
+    }
+    .empty-state .empty-icon {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: 14px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+    .empty-state p {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-mid);
+      margin-bottom: 4px;
+    }
+    .empty-state span { font-size: 0.85rem; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: var(--surface2);
+    }
+
+    th {
+      padding: 12px 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-dim);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border);
+      transition: background 0.18s;
+    }
+    tbody tr:hover { background: var(--surface2); }
+
+    tbody tr.row-in {
+      animation: rowIn 0.4s cubic-bezier(0.34,1.2,0.64,1) both;
+    }
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    td {
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .td-num {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-weight: 700;
+      width: 40px;
+    }
+
+    .td-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .td-time {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge.present { background: var(--present-dim); color: var(--present); border: 1px solid rgba(34,201,122,0.25); }
+    .badge.absent  { background: var(--absent-dim);  color: var(--absent);  border: 1px solid rgba(240,82,82,0.25); }
+    .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .td-action { text-align: right; }
+    .del-btn {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      transition: background 0.2s, color 0.2s, transform 0.15s, border-color 0.2s;
+    }
+    .del-btn:hover {
+      background: var(--absent-dim);
+      color: var(--absent);
+      border-color: rgba(240,82,82,0.3);
+      transform: scale(1.15);
+    }
+
+    /* =========================================================
+       TOAST
+    ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 580px) {
+      body { padding: 24px 12px 60px; }
+
+      .input-row    { flex-direction: column; }
+      .btn-group    { flex-direction: row; }
+      .btn          { flex: 1; justify-content: center; }
+
+      .stats-strip  { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      .stat:nth-child(3) { border-top: 1px solid var(--border); }
+      .stat:nth-child(4) { border-top: 1px solid var(--border); }
+
+      th:nth-child(4), td:nth-child(4) { display: none; }
+
+      .stat-num { font-size: 1.6rem; }
+    }
+
+    @media (max-width: 360px) {
+      .btn { padding: 11px 14px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- ── HEADER ─────────────────────────── -->
+    <header class="header">
+      <div class="header-badge">&#128197; Daily Register</div>
+      <h1>Student <span>Attendance</span></h1>
+      <p>Mark, track and review attendance records in real time</p>
+    </header>
+
+    <!-- ── INPUT CARD ─────────────────────── -->
+    <div class="card input-card">
+      <label for="studentName">Student Name</label>
+      <div class="input-row">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="studentName"
+            placeholder="e.g. Riya Sharma"
+            autocomplete="off"
+            maxlength="60"
+          />
+          <span class="icon">&#128100;</span>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-present" onclick="addAttendance('Present')">
+            &#10003; Present
+          </button>
+          <button class="btn btn-absent" onclick="addAttendance('Absent')">
+            &#10007; Absent
+          </button>
+        </div>
+      </div>
+      <p class="error-msg" id="errorMsg">&#9888; Please enter a student name.</p>
+    </div>
+
+    <!-- ── STATS STRIP ─────────────────────── -->
+    <div class="stats-strip">
+      <div class="stat total">
+        <span class="stat-num" id="statTotal">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat present">
+        <span class="stat-num" id="statPresent">0</span>
+        <span class="stat-label">Present</span>
+      </div>
+      <div class="stat absent">
+        <span class="stat-num" id="statAbsent">0</span>
+        <span class="stat-label">Absent</span>
+      </div>
+      <div class="stat rate">
+        <span class="stat-num" id="statRate">—</span>
+        <span class="stat-label">Rate</span>
+      </div>
+    </div>
+
+    <!-- ── ATTENDANCE TABLE CARD ────────────── -->
+    <div class="card table-card">
+      <div class="table-header">
+        <h2>Attendance Log</h2>
+        <button class="btn-clear" onclick="clearAll()">
+          &#128465; Clear All
+        </button>
+      </div>
+
+      <!-- Empty state (shown when no records) -->
+      <div class="empty-state" id="emptyState">
+        <span class="empty-icon">&#127891;</span>
+        <p>No records yet</p>
+        <span>Enter a name above and mark attendance to get started!</span>
+      </div>
+
+      <!-- Table (hidden when no records) -->
+      <div class="table-wrap" id="tableWrap" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student Name</th>
+              <th>Status</th>
+              <th>Time</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── TOAST ─────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ── JAVASCRIPT ─────────────────────────── -->
+  <script>
+    /* ─────────────────────────────────────────────────
+       STATE
+    ───────────────────────────────────────────────── */
+    var records = [];        // Array of record objects
+    var nextId  = 1;         // Unique ID counter
+
+    /* ─────────────────────────────────────────────────
+       ADD ATTENDANCE
+    ───────────────────────────────────────────────── */
+    function addAttendance(status) {
+      var input   = document.getElementById('studentName');
+      var name    = input.value.trim();
+      var errorEl = document.getElementById('errorMsg');
+
+      // Validation
+      if (!name) {
+        errorEl.classList.add('visible');
+        input.focus();
+        // shake the input border briefly
+        input.style.borderColor = 'var(--absent)';
+        setTimeout(function() {
+          input.style.borderColor = '';
+          errorEl.classList.remove('visible');
+        }, 1600);
+        return;
+      }
+
+      errorEl.classList.remove('visible');
+
+      // Build record
+      var now    = new Date();
+      var time   = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      var record = { id: nextId++, name: name, status: status, time: time };
+
+      // Prepend so newest is at top
+      records.unshift(record);
+      input.value = '';
+      input.focus();
+
+      // Re-render
+      renderTable();
+      updateStats();
+      showToast(name + ' marked as ' + status);
+    }
+
+    /* ─────────────────────────────────────────────────
+       REMOVE SINGLE ROW
+    ───────────────────────────────────────────────── */
+    function removeRecord(id) {
+      records = records.filter(function(r) { return r.id !== id; });
+      renderTable();
+      updateStats();
+    }
+
+    /* ─────────────────────────────────────────────────
+       CLEAR ALL
+    ───────────────────────────────────────────────── */
+    function clearAll() {
+      if (records.length === 0) return;
+      records = [];
+      renderTable();
+      updateStats();
+      showToast('All records cleared');
+    }
+
+    /* ─────────────────────────────────────────────────
+       RENDER TABLE
+    ───────────────────────────────────────────────── */
+    function renderTable() {
+      var tbody      = document.getElementById('tableBody');
+      var emptyState = document.getElementById('emptyState');
+      var tableWrap  = document.getElementById('tableWrap');
+
+      if (records.length === 0) {
+        emptyState.style.display = 'block';
+        tableWrap.style.display  = 'none';
+        tbody.innerHTML          = '';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tableWrap.style.display  = 'block';
+
+      var html = '';
+      for (var i = 0; i < records.length; i++) {
+        var r         = records[i];
+        var isPresent = r.status === 'Present';
+        var rowNum    = records.length - i;   // Descending number
+
+        html += '<tr class="row-in" data-id="' + r.id + '">';
+        html += '  <td class="td-num">' + rowNum + '</td>';
+        html += '  <td class="td-name">' + escapeHtml(r.name) + '</td>';
+        html += '  <td>';
+        html += '    <span class="badge ' + (isPresent ? 'present' : 'absent') + '">';
+        html += '      <span class="dot"></span>';
+        html += '      ' + r.status;
+        html += '    </span>';
+        html += '  </td>';
+        html += '  <td class="td-time">' + r.time + '</td>';
+        html += '  <td class="td-action">';
+        html += '    <button class="del-btn" onclick="removeRecord(' + r.id + ')" title="Remove">&#128465;</button>';
+        html += '  </td>';
+        html += '</tr>';
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    /* ─────────────────────────────────────────────────
+       UPDATE STATS
+    ───────────────────────────────────────────────── */
+    function updateStats() {
+      var total   = records.length;
+      var present = records.filter(function(r) { return r.status === 'Present'; }).length;
+      var absent  = total - present;
+      var rate    = total > 0 ? Math.round((present / total) * 100) + '%' : '—';
+
+      animateStat('statTotal',   total);
+      animateStat('statPresent', present);
+      animateStat('statAbsent',  absent);
+
+      var rateEl = document.getElementById('statRate');
+      rateEl.textContent = rate;
+      bumpEl(rateEl);
+    }
+
+    /* ─────────────────────────────────────────────────
+       ANIMATE STAT NUMBER (count-up effect)
+    ───────────────────────────────────────────────── */
+    function animateStat(id, target) {
+      var el      = document.getElementById(id);
+      var current = parseInt(el.textContent) || 0;
+      var diff    = target - current;
+      if (diff === 0) return;
+
+      var steps     = 12;
+      var stepSize  = diff / steps;
+      var step      = 0;
+
+      var timer = setInterval(function() {
+        step++;
+        current += stepSize;
+        el.textContent = Math.round(step < steps ? current : target);
+        if (step >= steps) clearInterval(timer);
+      }, 20);
+
+      bumpEl(el);
+    }
+
+    /* Scale-bump a DOM element briefly */
+    function bumpEl(el) {
+      el.classList.remove('bump');
+      void el.offsetWidth; // reflow
+      el.classList.add('bump');
+      setTimeout(function() { el.classList.remove('bump'); }, 350);
+    }
+
+    /* ─────────────────────────────────────────────────
+       TOAST NOTIFICATION
+    ───────────────────────────────────────────────── */
+    var toastTimer = null;
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 2400);
+    }
+
+    /* ─────────────────────────────────────────────────
+       ESCAPE HTML (prevent XSS)
+    ───────────────────────────────────────────────── */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* ─────────────────────────────────────────────────
+       KEYBOARD SHORTCUT  —  Enter = Present
+    ───────────────────────────────────────────────── */
+    document.getElementById('studentName').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addAttendance('Present');
+    });
+  </script>
+
+</body>
+</html>
